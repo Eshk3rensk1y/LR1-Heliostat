@@ -69,6 +69,7 @@ Core/Src/sysmem.c \
 Core/Src/syscalls.c \
 App/Src/heliostat_logic.c \
 Platform/Src/platform_io.c \
+Platform/Src/perf.c \
 Devices/Src/heliostat_devices.c
 
 

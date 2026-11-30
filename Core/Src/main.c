@@ -25,6 +25,7 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
+#include "perf.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -85,8 +86,31 @@ int main(void)
   MX_ADC1_Init();
   MX_TIM3_Init();
 
-  /* USER CODE BEGIN 2 */
 
+/* USER CODE BEGIN 2 */
+
+  /* LAB 3: Initialize microsecond performance timer */
+  perf_init();
+
+  /* Test TIM14 timing accuracy */
+  uint16_t perf_start = perf_now_us();
+
+  HAL_Delay(10);
+
+  uint16_t perf_duration = perf_elapsed_us(perf_start);
+
+  char perf_message[96];
+
+  snprintf(
+      perf_message,
+      sizeof(perf_message),
+      "PERF,TIMER_TEST,elapsed_us=%u\r\n",
+      (unsigned int)perf_duration
+  );
+
+  platform_uart_write(perf_message);
+
+  /* Original heliostat initialization */
   platform_uart_write("\r\n=== STM32 HELIOSTAT ===\r\n");
   platform_uart_write("System initialization\r\n");
 
@@ -172,6 +196,7 @@ int main(void)
   platform_uart_write("SELFTEST,END\r\n\r\n");
 
   /* USER CODE END 2 */
+
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
