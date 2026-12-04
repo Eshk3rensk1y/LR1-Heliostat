@@ -1,4 +1,3 @@
-
 {
   "version": 1,
   "author": "LR1 Heliostat",
@@ -16,35 +15,45 @@
       "id": "lightX",
       "top": -160,
       "left": -260,
-      "attrs": { "value": "512" }
+      "attrs": {
+        "value": "512"
+      }
     },
     {
       "type": "wokwi-potentiometer",
       "id": "lightY",
       "top": -160,
       "left": -70,
-      "attrs": { "value": "512" }
+      "attrs": {
+        "value": "512"
+      }
     },
     {
       "type": "wokwi-servo",
       "id": "servoX",
       "top": 80,
       "left": 440,
-      "attrs": { "horn": "single" }
+      "attrs": {
+        "horn": "single"
+      }
     },
     {
       "type": "wokwi-servo",
       "id": "servoY",
       "top": 250,
       "left": 440,
-      "attrs": { "horn": "single" }
+      "attrs": {
+        "horn": "single"
+      }
     },
     {
       "type": "board-ssd1306",
       "id": "oled",
       "top": -170,
       "left": 200,
-      "attrs": { "i2cAddress": "0x3c" }
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
     },
     {
       "type": "wokwi-pushbutton",
@@ -65,46 +74,177 @@
       "attrs": {
         "channelNames": "PWM_X,PWM_Y,I2C_SCL,I2C_SDA,UART_TX"
       }
-}
-
-    
+    }
   ],
   "connections": [
-    
-    [ "logic1:D0", "nucleo:PB4", "purple", [] ],
-    [ "logic1:D1", "nucleo:PB5", "orange", [] ],
-    [ "logic1:D2", "nucleo:PB8", "blue", [] ],
-    [ "logic1:D3", "nucleo:PB9", "green", [] ],
-    [ "logic1:D4", "nucleo:PA2", "purple", [] ],
-
-
-    [ "$serialMonitor:TX", "nucleo:PA3", "", [] ],
-    [ "$serialMonitor:RX", "nucleo:PA2", "", [] ],
-
-    [ "lightX:VCC", "nucleo:3V3", "red", [] ],
-    [ "lightX:GND", "nucleo:GND.1", "black", [] ],
-    [ "lightX:SIG", "nucleo:PA0", "green", [] ],
-
-    [ "lightY:VCC", "nucleo:3V3", "red", [] ],
-    [ "lightY:GND", "nucleo:GND.1", "black", [] ],
-    [ "lightY:SIG", "nucleo:PA1", "green", [] ],
-
-    [ "servoX:V+", "nucleo:5V", "red", [] ],
-    [ "servoX:GND", "nucleo:GND.1", "black", [] ],
-    [ "servoX:PWM", "nucleo:PB4", "orange", [] ],
-
-    [ "servoY:V+", "nucleo:5V", "red", [] ],
-    [ "servoY:GND", "nucleo:GND.1", "black", [] ],
-    [ "servoY:PWM", "nucleo:PB5", "orange", [] ],
-
-    [ "oled:VCC", "nucleo:3V3", "red", [] ],
-    [ "oled:GND", "nucleo:GND.1", "black", [] ],
-    [ "oled:SCL", "nucleo:PB8", "blue", [] ],
-    [ "oled:SDA", "nucleo:PB9", "green", [] ],
-
-    [ "modeButton:1.l", "nucleo:PA8", "green", [] ],
-    [ "modeButton:2.l", "nucleo:GND.1", "black", [] ]
+    [
+      "logic1:D0",
+      "nucleo:PB4",
+      "purple",
+      []
+    ],
+    [
+      "logic1:D1",
+      "nucleo:PB5",
+      "orange",
+      []
+    ],
+    [
+      "logic1:D2",
+      "nucleo:PB8",
+      "blue",
+      []
+    ],
+    [
+      "logic1:D3",
+      "nucleo:PB9",
+      "green",
+      []
+    ],
+    [
+      "logic1:D4",
+      "nucleo:PA2",
+      "purple",
+      []
+    ],
+    [
+      "$serialMonitor:TX",
+      "nucleo:PA3",
+      "",
+      []
+    ],
+    [
+      "$serialMonitor:RX",
+      "nucleo:PA2",
+      "",
+      []
+    ],
+    [
+      "lightX:VCC",
+      "nucleo:3V3",
+      "red",
+      []
+    ],
+    [
+      "lightX:GND",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lightX:SIG",
+      "nucleo:PA0",
+      "green",
+      []
+    ],
+    [
+      "lightY:VCC",
+      "nucleo:3V3",
+      "red",
+      []
+    ],
+    [
+      "lightY:GND",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lightY:SIG",
+      "nucleo:PA1",
+      "green",
+      []
+    ],
+    [
+      "servoX:V+",
+      "nucleo:5V",
+      "red",
+      []
+    ],
+    [
+      "servoX:GND",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servoX:PWM",
+      "nucleo:PB4",
+      "orange",
+      []
+    ],
+    [
+      "servoY:V+",
+      "nucleo:5V",
+      "red",
+      []
+    ],
+    [
+      "servoY:GND",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "servoY:PWM",
+      "nucleo:PB5",
+      "orange",
+      []
+    ],
+    [
+      "oled:VCC",
+      "nucleo:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SCL",
+      "nucleo:PB8",
+      "blue",
+      []
+    ],
+    [
+      "oled:SDA",
+      "nucleo:PB9",
+      "green",
+      []
+    ],
+    [
+      "modeButton:1.l",
+      "nucleo:PA8",
+      "green",
+      []
+    ],
+    [
+      "modeButton:2.l",
+      "nucleo:GND.1",
+      "black",
+      []
+    ],
+    [
+      "nucleo:PA8",
+      "logic1:D5",
+      "green",
+      []
+    ],
+    [
+      "nucleo:PA6",
+      "logic1:D6",
+      "green",
+      []
+    ],
+    [
+      "nucleo:PA7",
+      "logic1:D7",
+      "green",
+      []
+    ]
   ],
   "dependencies": {}
 }
-
