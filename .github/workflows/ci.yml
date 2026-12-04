@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - feat/lab2-sensor-integration
+      - feat/lab3-superloop
+      - feat/lab4-freertos
 
   pull_request:
     branches:
@@ -66,5 +68,27 @@ jobs:
             build/debug/build/stm32-hello-wokwi.elf
             build/debug/build/stm32-hello-wokwi.hex
             build/debug/build/stm32-hello-wokwi.bin
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Build FreeRTOS STM32 Lab4
+        if: ${{ hashFiles('Lab4/Makefile') != '' }}
+        run: |
+          if [ ! -f firmware/Middlewares/FreeRTOS-Kernel/include/FreeRTOS.h ]; then
+            git clone --depth 1 --branch V11.3.3 https://github.com/FreeRTOS/FreeRTOS-Kernel.git firmware/Middlewares/FreeRTOS-Kernel
+          fi
+          make lab4-build
+          test -s build/lab4/stm32-hello-wokwi.elf
+          test -s build/lab4/stm32-hello-wokwi.hex
+
+      - name: Upload Lab4 FreeRTOS firmware
+        if: ${{ hashFiles('Lab4/Makefile') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stm32-heliostat-freertos-lab4
+          path: |
+            build/lab4/stm32-hello-wokwi.elf
+            build/lab4/stm32-hello-wokwi.hex
+            build/lab4/stm32-hello-wokwi.bin
           if-no-files-found: error
           retention-days: 7
