@@ -1,0 +1,73 @@
+=== STM32 HELIOSTAT ===
+System initialization
+OLED: FOUND
+
+=== HELIOSTAT SELF-TEST ===
+SELFTEST,ADC_X,SAMPLE,2050
+SELFTEST,ADC_Y,SAMPLE,2050
+SELFTEST,PWM_X,STARTED
+SELFTEST,PWM_Y,STARTED
+SELFTEST,OLED,ACK
+SELFTEST,BUTTON,LEVEL,1
+SELFTEST,END
+
+LAB4,OS,FreeRTOS,port=GCC_ARM_CM0,tick_hz=1000
+LAB3,SCENARIO,S3,blocking=150ms,every=5000ms
+tick 1 | X=2050 Y=2050 | angleX=90 angleY=90 | mode=AUTO
+tick 2 | X=2050 Y=2050 | angleX=90 angleY=90 | mode=AUTO
+tick 3 | X=2050 Y=2050 | angleX=90 angleY=90 | mode=AUTO
+tick 4 | X=2050 Y=2050 | angleX=90 angleY=90 | mode=AUTO
+tick 5 | X=2050 Y=1257 | angleX=90 angleY=55 | mode=AUTO
+S3,BLOCK,n=1,start_ms=5044,end_ms=5194,duration_ms=150
+tick 6 | X=2050 Y=2850 | angleX=90 angleY=125 | mode=AUTO
+tick 7 | X=2050 Y=4095 | angleX=90 angleY=180 | mode=AUTO
+tick 8 | X=2050 Y=3959 | angleX=90 angleY=174 | mode=AUTO
+tick 9 | X=0 Y=288 | angleX=0 angleY=12 | mode=AUTO
+tick 10 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+
+=== LAB3 RUNTIME STATS ===
+STAT name=adc_x n=10 min_us=104 avg_us=104 max_us=105
+STAT name=adc_y n=10 min_us=105 avg_us=105 max_us=106
+STAT name=control n=10 min_us=53 avg_us=86 max_us=93
+JITTER name=control_1s n=9 min_ms=0 avg_ms=0 max_ms=0 missed=0
+RTOS,HEAP,free=1216,min_ever_free=1216,total=7168,dropped=0
+RTOS,TASK,name=logger,priority=2,cpu_pct=1,stack_free_words=148
+RTOS,TASK,name=stats,priority=1,cpu_pct=0,stack_free_words=85
+RTOS,TASK,name=stress,priority=1,cpu_pct=1,stack_free_words=81
+RTOS,TASK,name=IDLE,priority=0,cpu_pct=96,stack_free_words=107
+RTOS,TASK,name=button,priority=4,cpu_pct=1,stack_free_words=91
+RTOS,TASK,name=sensor,priority=3,cpu_pct=0,stack_free_words=182
+=== END LAB3 STATS ===
+
+S3,BLOCK,n=2,start_ms=10125,end_ms=10275,duration_ms=150
+tick 11 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 12 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 13 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 14 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 15 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+S3,BLOCK,n=3,start_ms=15044,end_ms=15194,duration_ms=150
+tick 16 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 17 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 18 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 19 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 20 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+
+=== LAB3 RUNTIME STATS ===
+STAT name=adc_x n=20 min_us=104 avg_us=104 max_us=105
+STAT name=adc_y n=20 min_us=105 avg_us=105 max_us=106
+STAT name=control n=20 min_us=53 avg_us=78 max_us=93
+JITTER name=control_1s n=19 min_ms=0 avg_ms=0 max_ms=0 missed=0
+RTOS,HEAP,free=1216,min_ever_free=1216,total=7168,dropped=0
+RTOS,TASK,name=logger,priority=2,cpu_pct=1,stack_free_words=148
+RTOS,TASK,name=stats,priority=1,cpu_pct=0,stack_free_words=85
+RTOS,TASK,name=stress,priority=1,cpu_pct=2,stack_free_words=81
+RTOS,TASK,name=IDLE,priority=0,cpu_pct=95,stack_free_words=107
+RTOS,TASK,name=button,priority=4,cpu_pct=0,stack_free_words=91
+RTOS,TASK,name=sensor,priority=3,cpu_pct=0,stack_free_words=182
+=== END LAB3 STATS ===
+
+S3,BLOCK,n=4,start_ms=20125,end_ms=20275,duration_ms=150
+tick 21 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 22 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 23 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO
+tick 24 | X=364 Y=288 | angleX=16 angleY=12 | mode=AUTO

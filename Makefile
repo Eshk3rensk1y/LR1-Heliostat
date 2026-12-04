@@ -254,3 +254,14 @@ stack-report:
 
 memory-report:
 	docker run --rm -v "$(CURDIR):/workspace" -w /workspace $(IMAGE) sh -c 'arm-none-eabi-size $(BUILD_DIR)/$(TARGET).elf && arm-none-eabi-size -A $(BUILD_DIR)/$(TARGET).elf'
+
+# ==================== Lab 4 FreeRTOS ====================
+# Clone pinned FreeRTOS V11.3.3 with Lab4/tools/install_kernel.ps1 first.
+.PHONY: lab4-build lab4-memory lab4-test
+lab4-build:
+	docker run --rm -v "$(CURDIR):/workspace" -w /workspace $(IMAGE) make -f Lab4/Makefile all
+
+lab4-memory:
+	docker run --rm -v "$(CURDIR):/workspace" -w /workspace $(IMAGE) sh -c 'arm-none-eabi-size build/lab4/stm32-hello-wokwi.elf && arm-none-eabi-size -A build/lab4/stm32-hello-wokwi.elf'
+
+lab4-test: test arch-check coverage
