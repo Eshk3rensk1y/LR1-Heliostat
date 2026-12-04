@@ -25,10 +25,10 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
-#include "perf.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "perf.h"
 #include <stdio.h>
 #include "heliostat_logic.h"
 #include "heliostat_devices.h"
@@ -59,6 +59,28 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* LAB 3: Print measurement statistics outside timed sections. */
+static void print_perf_stat(const char *name, const PerfStat *stat)
+{
+    char message[160];
+
+    if (stat->count == 0U)
+    {
+        return;
+    }
+
+    snprintf(
+        message,
+        sizeof(message),
+        "STAT name=%s n=%lu min_us=%lu avg_us=%lu max_us=%lu\r\n",
+        name,
+        (unsigned long)stat->count,
+        (unsigned long)stat->min_us,
+        (unsigned long)perf_stat_avg_us(stat),
+        (unsigned long)stat->max_us
+    );
+    platform_uart_write(message);
+}
 /* USER CODE END 0 */
 
 /**
@@ -87,7 +109,7 @@ int main(void)
   MX_TIM3_Init();
 
 
-/* USER CODE BEGIN 2 */
+  /* USER CODE BEGIN 2 */
 
   /* LAB 3: Initialize microsecond performance timer */
   perf_init();
@@ -155,8 +177,45 @@ int main(void)
 
   char test_msg[128];
 
+  /* LAB 3: ADC execution time statistics */
+  PerfStat stat_adc_x = {0};
+  PerfStat stat_adc_y = {0};
+
+  uint16_t adc_start;
+
+  /* Measure ADC X */
+  adc_start = perf_now_us();
   uint16_t test_adc_x = device_light_read_x();
+  perf_stat_add(
+      &stat_adc_x,
+      perf_elapsed_us(adc_start)
+  );
+
+  /* Measure ADC Y */
+  adc_start = perf_now_us();
   uint16_t test_adc_y = device_light_read_y();
+  perf_stat_add(
+      &stat_adc_y,
+      perf_elapsed_us(adc_start)
+  );
+
+  /* LAB 3: Collect 100 ADC samples */
+  for (uint32_t i = 0; i < 100U; i++)
+  {
+      adc_start = perf_now_us();
+      (void)device_light_read_x();
+      perf_stat_add(
+          &stat_adc_x,
+          perf_elapsed_us(adc_start)
+      );
+
+      adc_start = perf_now_us();
+      (void)device_light_read_y();
+      perf_stat_add(
+          &stat_adc_y,
+          perf_elapsed_us(adc_start)
+      );
+  }
 
   snprintf(
       test_msg,
@@ -195,8 +254,18 @@ int main(void)
 
   platform_uart_write("SELFTEST,END\r\n\r\n");
 
-  /* USER CODE END 2 */
+  /* Initial ADC statistics (101 samples per channel). */
+  print_perf_stat("adc_x_startup", &stat_adc_x);
+  print_perf_stat("adc_y_startup", &stat_adc_y);
 
+  /* Keep runtime statistics separate from startup measurements. */
+  stat_adc_x = (PerfStat){0};
+  stat_adc_y = (PerfStat){0};
+  PerfStat stat_control = {0};
+  PerfStat stat_loop_busy = {0};
+  uint32_t last_stats_time = HAL_GetTick();
+
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -205,7 +274,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
+    /* 16-bit timer: each measured section must stay under 65.536 ms. */
+    uint16_t loop_start = perf_now_us();
     uint32_t now = HAL_GetTick();
 
     uint8_t button = device_button_level();
@@ -229,25 +299,24 @@ int main(void)
     {
         last_update = now;
 
+        uint16_t adc_start_x = perf_now_us();
         uint16_t light_x = device_light_read_x();
-        uint16_t light_y = device_light_read_y();
+        perf_stat_add(&stat_adc_x, perf_elapsed_us(adc_start_x));
 
-        heliostat_update(
-            &heliostat,
-            light_x,
-            light_y
-        );
+        uint16_t adc_start_y = perf_now_us();
+        uint16_t light_y = device_light_read_y();
+        perf_stat_add(&stat_adc_y, perf_elapsed_us(adc_start_y));
+
+        uint16_t control_start = perf_now_us();
+        heliostat_update(&heliostat, light_x, light_y);
 
         if (heliostat.mode == HELIOSTAT_AUTO)
         {
-            device_servos_set(
-                heliostat.pulse_x,
-                heliostat.pulse_y
-            );
+            device_servos_set(heliostat.pulse_x, heliostat.pulse_y);
         }
+        perf_stat_add(&stat_control, perf_elapsed_us(control_start));
 
         char buffer[160];
-
         snprintf(
             buffer,
             sizeof(buffer),
@@ -262,8 +331,27 @@ int main(void)
                 ? "AUTO"
                 : "STANDBY"
         );
-
         platform_uart_write(buffer);
+    }
+
+    /* Active loop time includes normal UART traffic, not HAL_Delay(10). */
+    perf_stat_add(&stat_loop_busy, perf_elapsed_us(loop_start));
+
+    /* Reporting itself is excluded to avoid distorting measured work. */
+    if (now - last_stats_time >= 10000U)
+    {
+        last_stats_time = now;
+        platform_uart_write("\r\n=== LAB3 RUNTIME STATS ===\r\n");
+        print_perf_stat("adc_x", &stat_adc_x);
+        print_perf_stat("adc_y", &stat_adc_y);
+        print_perf_stat("control", &stat_control);
+        print_perf_stat("loop_busy", &stat_loop_busy);
+        platform_uart_write("=== END LAB3 STATS ===\r\n\r\n");
+
+        stat_adc_x = (PerfStat){0};
+        stat_adc_y = (PerfStat){0};
+        stat_control = (PerfStat){0};
+        stat_loop_busy = (PerfStat){0};
     }
 
     HAL_Delay(10);
